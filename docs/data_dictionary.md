@@ -73,3 +73,13 @@ Uma linha por documento (`event_k = 1`). Regras: docs/02 (consistência) e docs/
 | `per_capita`, `n_vitimas`, `autor_pj` | `per_capita` do extrator; `n_vitimas` só vem da revisão; **`autor_pj` ainda não é extraído** (NA) |
 | `fonte_valores` | `automatico` \| `revisado` (`apply_reviewed()`) |
 | População de análise | `incluir ∧ evento_primario ∧ ¬ambiguo ∧ resposta presente ∧ ¬autor_pj` (`analysis_population()`) |
+
+## Dataset analítico (`build_awards_dataset()` em `R/awards_dataset.R`; destino `awards.parquet`, `scripts/11_build_awards.R`)
+Os eventos decisórios acima (uma linha por `seq_documento`, `event_k`), mais:
+| Campo | Significado |
+|---|---|
+| `<estágio>_real` | valor deflacionado pelo IPCA (SIDRA 1737), mês-base 202512 (docs/10 §9, item 1); referência = mês de publicação no STJ |
+| `<estágio>_real_pc` | valor por vítima (docs/02 regra 3): o próprio valor se `per_capita`; total ÷ `n_vitimas` se conhecido; NA caso contrário |
+| `log_<estágio>_real` | log natural do valor real; NA se valor ≤ 0 (fica para a parte binária do modelo de duas partes, docs/10 §3) |
+| `na_populacao` | evento pertence à população de análise (`analysis_population()`, resposta `valor_acordao_origem`) |
+Estágios: `valor_pedido`, `valor_sentenca`, `valor_acordao_origem`, `valor_stj`, `valor_stj_efetivo`. Versão v0 (pré-G1) em `data/interim/awards_v0.parquet`; v1 congelado em `data/processed/awards.parquet`; SHA-256 em `.sha256` e no data card (`docs/11_awards_data_card.md`).
