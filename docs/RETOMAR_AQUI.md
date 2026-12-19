@@ -1,4 +1,4 @@
-# RETOMAR AQUI — STJ (estado em 03/10/2026)
+# RETOMAR AQUI — STJ (estado em 19/12/2026)
 
 ## Onde está
   criar com File → New Project → Existing Directory). R 4.4.3: `"/c/Program Files/R/R-4.4.3/bin/Rscript.exe"`.
@@ -38,6 +38,17 @@ escritos em fixtures sintéticas; **rodar sobre dados reais só após o G1** (`d
   texto → extrator → eventos → relatório com dados sintéticos; o trecho de leitura do DuckDB só roda na sua máquina.
 - Lacunas conhecidas: `autor_pj` não é extraído (PJ não é excluída ainda); a data de fixação na origem não é extraída
   (deflação usa a publicação do STJ); limiares de viabilidade `min_month_n`, `min_court_n` etc. são propostos.
+
+## Código novo (19/12) — dataset analítico (Semana 4, gate G3), ainda sem dados reais
+- `R/awards_dataset.R` + `scripts/11_build_awards.R`: eventos (+ revisão opcional) → deflação IPCA base 202512 →
+  per capita (regra 3; NA quando `n_vitimas` é desconhecido) → log → `awards.parquet` gravado pelo DuckDB (sem o pacote
+  arrow) + `.sha256` + `docs/11_awards_data_card.md` (só contagens).
+- Sem `--freeze` grava a versão **v0 pré-G1** em `data/interim/awards_v0.parquet` (para conferir código e contagens);
+  `--freeze` grava o **v1 congelado** em `data/processed/awards.parquet` e só deve ser usado depois do G1 declarado e
+  registrado no decisions_log. O script confere o SHA-256 do IPCA contra o `.meta.json` e para se faltar mês no IPCA.
+- Testes sintéticos em `tests/testthat/test-awards_dataset.R` (23 passam aqui; o teste de ida e volta do Parquet
+  precisa do `duckdb` e foi pulado nesta máquina: **rode a suíte aí**). O script não foi executado contra o banco.
+- Rodar na sua máquina (v0): `Rscript scripts/11_build_awards.R` e conferir `docs/11_awards_data_card.md`.
 
 ## ATENÇÃO — extrator corrigido com base na própria amostra de validação (anotado em 03/10)
 - O commit `cac0dcb` (outra sessão) corrigiu o extrator a partir dos erros achados **nos itens da amostra
