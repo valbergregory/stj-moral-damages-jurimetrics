@@ -44,7 +44,7 @@ miss <- need[!map_lgl(need, ~ dbExistsTable(con, DBI::Id(schema = "stg", table =
 if (length(miss)) stop("Tabelas ausentes em stg: ", paste(miss, collapse = ", "), " — rode scripts/07_ingest_texts.R.")
 q <- function(tbl) as_tibble(dbGetQuery(con, sprintf("SELECT * FROM stg.%s", tbl)))
 docs <- q("selected_docs"); cands <- q("money_candidates"); outc <- q("doc_outcomes"); og <- q("doc_origin")
-try(dbDisconnect(con, shutdown = TRUE), silent = TRUE)
+invisible(try(dbDisconnect(con, shutdown = TRUE), silent = TRUE))
 inputs <- tibble(tabela = paste0("stg.", need), linhas = c(nrow(docs), nrow(cands), nrow(outc), nrow(og)))
 cat(sprintf("selecionados: %d | candidatos: %d | desfechos: %d | origem: %d\n", nrow(docs), nrow(cands), nrow(outc), nrow(og)))
 
@@ -68,9 +68,9 @@ if (freeze) message("--freeze: gravando o dataset v1 congelado. Confirme que o G
 write_awards_parquet(awards, out)
 sha <- digest(out, algo = "sha256", file = TRUE)
 writeLines(sprintf("%s  %s", sha, basename(out)), paste0(out, ".sha256"))
-commit <- tryCatch(system2("git", c("-C", shQuote(root), "rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE), error = function(e) NA_character_)
-dirty <- tryCatch(length(system2("git", c("-C", shQuote(root), "status", "--porcelain", "--", "R", "scripts"), stdout = TRUE, stderr = FALSE)) > 0, error = function(e) FALSE)
-commit <- if (length(commit) && !is.na(commit[1])) paste0(commit[1], if (dirty) " + alterações não commitadas em R/ ou scripts/" else "") else "desconhecido"
+commit <- tryCatch(suppressWarnings(system2("git", c("-C", shQuote(root), "rev-parse", "--short", "HEAD"), stdout = TRUE, stderr = FALSE)), error = function(e) NA_character_)
+dirty <- tryCatch(length(suppressWarnings(system2("git", c("-C", shQuote(root), "status", "--porcelain", "--", "R", "scripts"), stdout = TRUE, stderr = FALSE))) > 0, error = function(e) FALSE)
+commit <- if (length(commit) && !is.na(commit[1]) && is.null(attr(commit, "status"))) paste0(commit[1], if (dirty) " + alterações não commitadas em R/ ou scripts/" else "") else "desconhecido"
 
 card <- awards_data_card(awards, list(frozen = freeze, git_commit = commit, generated = Sys.Date(), db_note = note, inputs = inputs,
                                       ipca_file = sub(paste0("^", root, "/?"), "", ipca_file), ipca_sha256 = ipca_sha,

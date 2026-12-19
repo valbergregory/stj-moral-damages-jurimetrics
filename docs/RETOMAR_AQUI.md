@@ -46,8 +46,9 @@ escritos em fixtures sintéticas; **rodar sobre dados reais só após o G1** (`d
 - Sem `--freeze` grava a versão **v0 pré-G1** em `data/interim/awards_v0.parquet` (para conferir código e contagens);
   `--freeze` grava o **v1 congelado** em `data/processed/awards.parquet` e só deve ser usado depois do G1 declarado e
   registrado no decisions_log. O script confere o SHA-256 do IPCA contra o `.meta.json` e para se faltar mês no IPCA.
-- Testes sintéticos em `tests/testthat/test-awards_dataset.R` (23 passam aqui; o teste de ida e volta do Parquet
-  precisa do `duckdb` e foi pulado nesta máquina: **rode a suíte aí**). O script não foi executado contra o banco.
+- Testes sintéticos em `tests/testthat/test-awards_dataset.R` (27 passam, inclusive a ida e volta do Parquet pelo
+  DuckDB). O script rodou de ponta a ponta num banco DuckDB sintético com as quatro tabelas `stg.*`; **não** foi
+  executado contra o banco real.
 - Rodar na sua máquina (v0): `Rscript scripts/11_build_awards.R` e conferir `docs/11_awards_data_card.md`.
 
 ## ATENÇÃO — extrator corrigido com base na própria amostra de validação (anotado em 03/10)
